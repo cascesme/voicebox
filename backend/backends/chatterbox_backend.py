@@ -156,6 +156,20 @@ class ChatterboxTTSBackend:
             "temperature": 0.65,
             "repetition_penalty": 2.5,
         },
+        # Chatterbox's zero-shot voice clone carries the reference clip's
+        # accent regardless of language_id (cfg_weight controls how strongly
+        # generation adheres to the reference prompt's style/accent, not just
+        # its timbre). Every caller of this deployment does cross-lingual
+        # cloning into es (ref audio is always a different source language),
+        # so cfg_weight=0 here — Resemble's own guidance for cross-lingual
+        # voice transfer — to keep the cloned timbre but drop the accent
+        # bleed-through.
+        "es": {
+            "exaggeration": 0.5,
+            "cfg_weight": 0.0,
+            "temperature": 0.8,
+            "repetition_penalty": 2.0,
+        },
     }
     _GLOBAL_DEFAULTS: ClassVar[dict] = {
         "exaggeration": 0.5,
