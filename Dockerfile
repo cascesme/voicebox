@@ -34,6 +34,16 @@ FROM python:3.11-slim AS backend-builder
 # Re-declare ARG inside the stage (Docker scoping requirement).
 ARG PYTORCH_VARIANT=cpu
 
+# Every RUN in this stage installs into --prefix=/install, but each RUN is a
+# fresh pip invocation that otherwise can't see packages already installed
+# under that prefix. Without this, the ROCm-pinned torch/torchaudio install
+# below is invisible to the later `pip install -r requirements.txt` step,
+# which then re-resolves torch>=2.2.0 from scratch — falling through to the
+# plain CUDA wheel on pypi.org/simple (listed as extra-index-url) whenever a
+# transitive dependency needs a newer torch than the ROCm wheel index has,
+# silently clobbering the ROCm build with a CUDA one.
+ENV PYTHONPATH=/install/lib/python3.11/site-packages
+
 WORKDIR /build
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
